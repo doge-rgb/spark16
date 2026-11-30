@@ -1,0 +1,9 @@
+manifold3d>=3.0.0
+trimesh>=4.0.0
+numpy>=2.0.0
+scipy>=1.13.0
+matplotlib>=3.9.0
+pillow>=10.0.0
+fonttools>=4.50.0
+networkx>=3.2
+lxml>=5.0.0

@@ -1,0 +1,342 @@
+{
+  "project": "Spark16 Cluster Edition (16x NVIDIA DGX Spark + 4x MikroTik CRS804-4DDQ-hRM)",
+  "base_license": "CC BY-NC-SA 4.0 (derived from Enntity/sparkstack v3.0)",
+  "units": "mm",
+  "cluster_layout": {
+    "columns": [
+      {
+        "col": 1,
+        "role": "Left Outer Column",
+        "devices": "4x DGX Spark",
+        "height_mm": 334.4
+      },
+      {
+        "col": 2,
+        "role": "Left Inner Column",
+        "devices": "4x DGX Spark",
+        "height_mm": 334.4
+      },
+      {
+        "col": 3,
+        "role": "Center Switch Spine",
+        "devices": "4x CRS804-4DDQ-hRM",
+        "height_mm": 334.4
+      },
+      {
+        "col": 4,
+        "role": "Right Inner Column",
+        "devices": "4x DGX Spark",
+        "height_mm": 334.4
+      },
+      {
+        "col": 5,
+        "role": "Right Outer Column",
+        "devices": "4x DGX Spark",
+        "height_mm": 334.4
+      }
+    ],
+    "overall_footprint_mm": {
+      "width": 1099.0,
+      "center_depth": 442.0,
+      "wing_depth": 205.0,
+      "uniform_height": 334.4
+    }
+  },
+  "totals": {
+    "unique_parts": 17,
+    "total_printed_pieces": 90,
+    "estimated_asa_filament_kg": 5.19,
+    "recommended_spools_1kg": 6
+  },
+  "bom": [
+    {
+      "id": "00a",
+      "file_stl": "00a_calibration_coupon_spark_joint.stl",
+      "file_3mf": "00a_calibration_coupon_spark_joint.3mf",
+      "qty": 2,
+      "category": "Calibration (Print First)",
+      "description": "SparkStack tenon/socket crush-rib fit coupon (print 2 & test-stack before full batch)",
+      "dimensions_mm": [
+        22.0,
+        22.0,
+        39.0
+      ],
+      "triangles": 1460,
+      "solid_volume_cm3": 12.15,
+      "est_asa_unit_g": 8.1,
+      "est_asa_total_g": 16.2
+    },
+    {
+      "id": "00b",
+      "file_stl": "00b_calibration_coupon_crs804_dovetail.stl",
+      "file_3mf": "00b_calibration_coupon_crs804_dovetail.3mf",
+      "qty": 2,
+      "category": "Calibration (Print First)",
+      "description": "CRS804 post tenon/socket + vertical Z-dovetail slide-fit coupon (print 2 & test fit)",
+      "dimensions_mm": [
+        16.6,
+        28.5,
+        39.0
+      ],
+      "triangles": 1556,
+      "solid_volume_cm3": 10.22,
+      "est_asa_unit_g": 6.8,
+      "est_asa_total_g": 13.6
+    },
+    {
+      "id": "01",
+      "file_stl": "01_spark_base.stl",
+      "file_3mf": "01_spark_base.3mf",
+      "qty": 4,
+      "category": "DGX Spark Towers (Cols 1,2,4,5)",
+      "description": "SparkStack v3.0 Base (205x205 mm) for the 4x 4-high DGX Spark columns",
+      "dimensions_mm": [
+        205.0,
+        205.0,
+        21.0
+      ],
+      "triangles": 12134,
+      "solid_volume_cm3": 147.08,
+      "est_asa_unit_g": 98.0,
+      "est_asa_total_g": 392.0
+    },
+    {
+      "id": "02",
+      "file_stl": "02_spark_tier_pinned.stl",
+      "file_3mf": "02_spark_tier_pinned.3mf",
+      "qty": 16,
+      "category": "DGX Spark Towers (4x4 = 16 Bays)",
+      "description": "SparkStack v3.0 Tier with M3 pin bore open through rail (4 per column x 4 columns = 16 bays)",
+      "dimensions_mm": [
+        200.0,
+        200.0,
+        87.0
+      ],
+      "triangles": 7292,
+      "solid_volume_cm3": 197.46,
+      "est_asa_unit_g": 131.6,
+      "est_asa_total_g": 2105.6
+    },
+    {
+      "id": "03",
+      "file_stl": "03_spark_cap.stl",
+      "file_3mf": "03_spark_cap.3mf",
+      "qty": 4,
+      "category": "DGX Spark Towers (Cols 1,2,4,5)",
+      "description": "SparkStack v3.0 Top Cap with debossed logo + wordmark (1 per Spark column, z_top = 334.4 mm)",
+      "dimensions_mm": [
+        196.0,
+        196.0,
+        20.4
+      ],
+      "triangles": 6084,
+      "solid_volume_cm3": 215.02,
+      "est_asa_unit_g": 143.3,
+      "est_asa_total_g": 573.2
+    },
+    {
+      "id": "04",
+      "file_stl": "04_crs804_base_front.stl",
+      "file_3mf": "04_crs804_base_front.3mf",
+      "qty": 1,
+      "category": "CRS804 Center Spine (Col 3)",
+      "description": "SwitchStack Base - Front Half (locks to Rear Half via Z-dovetail + M3 bolt)",
+      "dimensions_mm": [
+        247.0,
+        225.5,
+        21.0
+      ],
+      "triangles": 3964,
+      "solid_volume_cm3": 117.61,
+      "est_asa_unit_g": 78.4,
+      "est_asa_total_g": 78.4
+    },
+    {
+      "id": "05",
+      "file_stl": "05_crs804_base_rear.stl",
+      "file_3mf": "05_crs804_base_rear.3mf",
+      "qty": 1,
+      "category": "CRS804 Center Spine (Col 3)",
+      "description": "SwitchStack Base - Rear Half",
+      "dimensions_mm": [
+        247.0,
+        221.0,
+        21.0
+      ],
+      "triangles": 4076,
+      "solid_volume_cm3": 116.16,
+      "est_asa_unit_g": 77.4,
+      "est_asa_total_g": 77.4
+    },
+    {
+      "id": "06",
+      "file_stl": "06_crs804_tier_front.stl",
+      "file_3mf": "06_crs804_tier_front.3mf",
+      "qty": 4,
+      "category": "CRS804 Center Spine (4x CRS804 Bays)",
+      "description": "SwitchStack CRS804 Tier - Front Half (1 per CRS804 switch x 4 tiers, 76 mm pitch)",
+      "dimensions_mm": [
+        245.6,
+        223.0,
+        87.0
+      ],
+      "triangles": 8360,
+      "solid_volume_cm3": 158.2,
+      "est_asa_unit_g": 105.5,
+      "est_asa_total_g": 422.0
+    },
+    {
+      "id": "07",
+      "file_stl": "07_crs804_tier_rear.stl",
+      "file_3mf": "07_crs804_tier_rear.3mf",
+      "qty": 4,
+      "category": "CRS804 Center Spine (4x CRS804 Bays)",
+      "description": "SwitchStack CRS804 Tier - Rear Half (1 per CRS804 switch x 4 tiers, 76 mm pitch)",
+      "dimensions_mm": [
+        245.6,
+        218.5,
+        87.0
+      ],
+      "triangles": 8586,
+      "solid_volume_cm3": 147.88,
+      "est_asa_unit_g": 98.6,
+      "est_asa_total_g": 394.4
+    },
+    {
+      "id": "08",
+      "file_stl": "08_crs804_cap_front_flush.stl",
+      "file_3mf": "08_crs804_cap_front_flush.3mf",
+      "qty": 1,
+      "category": "CRS804 Center Spine (Col 3)",
+      "description": "Flush SwitchStack Front Top Cap ('SwitchStack', z_top = 334.4 mm matching all 4 Spark columns!)",
+      "dimensions_mm": [
+        245.6,
+        218.5,
+        20.4
+      ],
+      "triangles": 4500,
+      "solid_volume_cm3": 200.94,
+      "est_asa_unit_g": 133.9,
+      "est_asa_total_g": 133.9
+    },
+    {
+      "id": "09",
+      "file_stl": "09_crs804_cap_rear.stl",
+      "file_3mf": "09_crs804_cap_rear.3mf",
+      "qty": 1,
+      "category": "CRS804 Center Spine (Col 3)",
+      "description": "Ventilated SwitchStack Rear Top Cap mating with Flush Front Top Cap",
+      "dimensions_mm": [
+        245.6,
+        218.5,
+        20.4
+      ],
+      "triangles": 2954,
+      "solid_volume_cm3": 200.06,
+      "est_asa_unit_g": 133.4,
+      "est_asa_total_g": 133.4
+    },
+    {
+      "id": "10",
+      "file_stl": "10_base_bridge_clip.stl",
+      "file_3mf": "10_base_bridge_clip.3mf",
+      "qty": 8,
+      "category": "Alignment & Portal-Frame Ties",
+      "description": "Bottom inter-column base alignment bridge (locks all 5 bases at 8.0 mm gap & flush front)",
+      "dimensions_mm": [
+        66.0,
+        21.0,
+        7.5
+      ],
+      "triangles": 956,
+      "solid_volume_cm3": 4.54,
+      "est_asa_unit_g": 3.0,
+      "est_asa_total_g": 24.0
+    },
+    {
+      "id": "11",
+      "file_stl": "11_leveling_foot_puck.stl",
+      "file_3mf": "11_leveling_foot_puck.3mf",
+      "qty": 10,
+      "category": "Alignment & Portal-Frame Ties",
+      "description": "Matching 2.5 mm leveling foot puck for un-bridged outer/rear Ø14 mm base recesses",
+      "dimensions_mm": [
+        19.0,
+        19.0,
+        4.8
+      ],
+      "triangles": 356,
+      "solid_volume_cm3": 1.03,
+      "est_asa_unit_g": 0.7,
+      "est_asa_total_g": 7.0
+    },
+    {
+      "id": "12",
+      "file_stl": "12_top_cap_tie_spark_to_spark.stl",
+      "file_3mf": "12_top_cap_tie_spark_to_spark.3mf",
+      "qty": 4,
+      "category": "Alignment & Portal-Frame Ties",
+      "description": "Roofline top-cap U-tie bridging Col 1<->Col 2 and Col 4<->Col 5 (17.0 mm cap gap, 0 overhang)",
+      "dimensions_mm": [
+        51.9,
+        18.0,
+        10.2
+      ],
+      "triangles": 812,
+      "solid_volume_cm3": 5.42,
+      "est_asa_unit_g": 3.6,
+      "est_asa_total_g": 14.4
+    },
+    {
+      "id": "13",
+      "file_stl": "13_top_cap_tie_spark_to_crs804.stl",
+      "file_3mf": "13_top_cap_tie_spark_to_crs804.3mf",
+      "qty": 4,
+      "category": "Alignment & Portal-Frame Ties",
+      "description": "Roofline top-cap U-tie bridging Col 2<->Col 3 and Col 3<->Col 4 (13.2 mm cap gap, 0 overhang)",
+      "dimensions_mm": [
+        48.1,
+        18.0,
+        10.2
+      ],
+      "triangles": 812,
+      "solid_volume_cm3": 4.78,
+      "est_asa_unit_g": 3.2,
+      "est_asa_total_g": 12.8
+    },
+    {
+      "id": "14",
+      "file_stl": "14_post_cable_clip.stl",
+      "file_3mf": "14_post_cable_clip.3mf",
+      "qty": 20,
+      "category": "Cable & Power Management",
+      "description": "Snap-on rear post cable organizer clip (routes 240W USB-C + dual-rail 200G DAC cables)",
+      "dimensions_mm": [
+        23.0,
+        37.5,
+        14.0
+      ],
+      "triangles": 548,
+      "solid_volume_cm3": 5.65,
+      "est_asa_unit_g": 3.8,
+      "est_asa_total_g": 76.0
+    },
+    {
+      "id": "15",
+      "file_stl": "15_power_brick_dock_4x.stl",
+      "file_3mf": "15_power_brick_dock_4x.3mf",
+      "qty": 4,
+      "category": "Cable & Power Management",
+      "description": "4-Bay vertical convection cradle for 240W power bricks (4x4 = 16 slots behind Spark wings)",
+      "dimensions_mm": [
+        196.0,
+        134.0,
+        54.0
+      ],
+      "triangles": 2964,
+      "solid_volume_cm3": 267.58,
+      "est_asa_unit_g": 178.4,
+      "est_asa_total_g": 713.6
+    }
+  ]
+}
