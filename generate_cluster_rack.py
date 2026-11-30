@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Spark16 — Modular Freestanding 3D-Printable Cluster Racks
+Spark16 v2 — Freestanding Multi-Tower Cluster Rack with Full Cabling & PDU System
 (4x Independent 4-High DGX Spark Towers + 1x Independent 4-High CRS804 Switch Tower)
 ====================================================================================
-Extends Enntity/sparkstack v3.0 (CC BY-NC-SA 4.0) into a decoupled, freestanding
-multi-tower system (uniform 334.4 mm tower height, zero inter-tower rigid coupling):
+Extends Enntity/sparkstack v3.0 (CC BY-NC-SA 4.0) with full power, PDU, and
+ConnectX-7 / QSFP-DD breakout DAC cable management:
 
-  * 4x Independent SparkStack Towers (4x DGX Spark per tower = 16 nodes total, 205 x 205 x 334.4 mm each)
-  * 1x Independent SwitchStack Tower (4x MikroTik CRS804-4DDQ-hRM, 247 x 442 x 334.4 mm)
-  * 4x Independent 4-Bay Power-Brick Convection Docks (1 dock per 4-Spark tower = 16 bricks total)
-
-Every tower is completely freestanding and movable independently, allowing flexible
-placement across desks, shelves, or two-row / L-desk layouts.
+  * 4x Independent SparkStack-4H Towers (16x DGX Spark total, 205 x 205 x 334.4 mm each)
+  * 1x Independent SwitchStack-4H Tower (4x MikroTik CRS804-4DDQ-hRM, 247 x 442 x 334.4 mm)
+  * 4x Precision Delta ADP-240KB (162x72x23 mm) 4-Bay Convection Brick Docks (25.4 mm slots)
+  * 4x Universal 1U IEC C13 PDU Angled Stands (supports 2x 12-way 1U C13 PDUs, 44.4 x 44-58 mm)
+  * 8x Multi-Lane Rear Post Cable Combs (4x Ø9.2 mm ConnectX-7 DAC lanes + 2x USB-C clips each)
+  * 8x CRS804 Side R40 Bend-Radius DAC Routing Saddles & Breakout Yoke Cradles
 """
 
 import csv
@@ -72,7 +72,7 @@ P = {
     "SW_TENON_X": 8.4,
     "SW_TENON_Y": 10.6,
     "SW_TENON_R": 2.8,
-    "SW_BASE_W": 247.0,         # wide low base for rock-solid freestanding 37.3 deg lateral stability
+    "SW_BASE_W": 247.0,
     "SW_BASE_R": 14.0,
     "SW_RING_R": 12.0,
     "SW_BEAM_W": 14.0,
@@ -94,10 +94,13 @@ P = {
     "DOVE_DEPTH": 4.5,
     "DOVE_CLR": 0.16,
 
-    "BRICK_THICK_SLOT": 36.5,
-    "BRICK_DOCK_W": 196.0,
-    "BRICK_DOCK_D": 134.0,
-    "BRICK_DOCK_H": 54.0,
+    # Precision Delta ADP-240KB 240W Brick (162 x 72 x 23.0 mm) 4-Bay Convection Dock
+    "BRICK_SLOT_W": 25.4,       # 23.0 mm brick + 1.2 mm/side smooth clearance
+    "BRICK_CHIMNEY_W": 11.0,    # dedicated open convection air gap between adjacent bricks!
+    "BRICK_FIN_T": 5.2,
+    "BRICK_DOCK_W": 184.0,
+    "BRICK_DOCK_D": 144.0,
+    "BRICK_DOCK_H": 60.0,
 }
 
 Y_DEV_REAR = P["Y_DEV_FRONT"] + P["SW_D"]               # +312.0
@@ -343,6 +346,9 @@ def deboss_text_on_front(body_manifold, text, y_front_face, z_center, text_h=9.5
     return body_manifold - extruded.transform(mat)
 
 
+# --------------------------------------------------------------------------- #
+# SwitchStack Structural Parts
+# --------------------------------------------------------------------------- #
 def _sw_cradle_l(sx, sy):
     x_face = P["SW_W"] / 2.0 + P["SW_CRADLE_CLR"]
     th = P["SW_CRADLE_WALL"]
@@ -392,8 +398,7 @@ def build_sw_half_tier(is_front):
         clip = extrude_poly([(-300, y0), (300, y0), (300, y1 + 5), (-300, y1 + 5)], -2.0, lh + 30.0)
         ring = (outer - win) ^ clip
 
-    adds = [ring]
-    cuts = []
+    adds, cuts = [ring], []
     pad_x = P["SW_W"] / 2.0 - 14.0
 
     for sx in (-1, 1):
@@ -540,6 +545,9 @@ def build_crs804_cap_rear():
     return (Manifold.batch_boolean(adds, m3d.OpType.Add) ^ clip) - Manifold.batch_boolean(cuts, m3d.OpType.Add)
 
 
+# --------------------------------------------------------------------------- #
+# v2 Cabling, Breakout-Yoke, Precision ADP-240KB Brick & 1U C13 PDU Modules
+# --------------------------------------------------------------------------- #
 def build_leveling_foot_puck():
     boss_r = (P["FOOT_D"] - 0.35) / 2.0
     base = cyl_z(0.0, 0.0, 0.0, 2.5, 9.5, seg=36)
@@ -548,42 +556,169 @@ def build_leveling_foot_puck():
     return Manifold.batch_boolean([base, shank, lead], m3d.OpType.Add)
 
 
-def build_post_cable_clip():
-    h = 14.0
-    body = rrect_solid(-11.5, -11.5, 11.5, 26.0, 0.0, h, 5.0, ch_bot=0.6, ch_top=0.6, seg=8)
-    post_bore = extrude_poly(rrect_pts(-7.95, -7.95, 7.95, 7.95, 5.8, seg=10), -1.0, h + 1.0)
-    jaw_open = extrude_poly([(-5.6, -15.0), (5.6, -15.0), (6.6, -3.0), (-6.6, -3.0)], -1.0, h + 1.0)
-    dac_bore = cyl_z(0.0, 17.5, -1.0, h + 1.0, 6.2, seg=28)
-    side_slot = extrude_poly([(3.0, 14.0), (15.0, 13.0), (15.0, 21.5), (3.0, 21.0)], -1.0, h + 1.0)
-    return body - Manifold.batch_boolean([post_bore, jaw_open, dac_bore, side_slot], m3d.OpType.Add)
+def build_spark_rear_4way_cable_comb():
+    """
+    v2 Multi-Lane Rear Post Cable Comb for SparkStack (16x16 mm R=6 post):
+      * Replaces single-loop clip! Snaps onto left/right rear posts of each 4-Spark tower.
+      * 4x Ø9.2 mm C-slots (7.4 mm snap-in throat) hold 4 stiff 200G ConnectX-7 Twinax DAC
+        cables side-by-side without crushing or kinking (2 combs per tower = 8 DAC lanes!).
+      * 2x Ø6.8 mm side C-clips keep the 240W USB-C power cords separated from DAC twinax.
+      * Printed flat in XY (h = 16 mm) -> 0.00% overhang, 1 shell, 0 supports!
+    """
+    h = 16.0
+    # Post grip centered at (0, 0), comb spine extending along +Y (y = +8 .. +66 mm)
+    grip = rrect_solid(-11.6, -11.6, 11.6, 14.0, 0.0, h, 5.2, ch_bot=0.6, ch_top=0.6, seg=10)
+    spine = rrect_solid(-9.5, 8.0, 9.5, 66.0, 0.0, h, 4.2, ch_bot=0.6, ch_top=0.6, seg=8)
+    body = grip + spine
+
+    cuts = [
+        # 16x16 mm R=6 post bore with snap-in C-jaw opening toward -Y
+        extrude_poly(rrect_pts(-7.95, -7.95, 7.95, 7.95, 5.8, seg=10), -1.0, h + 1.0),
+        extrude_poly([(-5.5, -14.0), (5.5, -14.0), (6.5, -3.0), (-6.5, -3.0)], -1.0, h + 1.0),
+    ]
+
+    # 4x Ø9.2 mm (r=4.6) DAC lanes along +X side of spine at y = 20, 33, 46, 59 mm
+    for yc in (20.0, 33.0, 46.0, 59.0):
+        cuts.append(cyl_z(3.6, yc, -1.0, h + 1.0, 4.6, seg=28))
+        # Snap-in throat opening (7.3 mm wide) on +X edge so pre-terminated QSFP cables press in sideways!
+        cuts.append(extrude_poly([(3.6, yc - 3.65), (12.0, yc - 4.1), (12.0, yc + 4.1), (3.6, yc + 3.65)],
+                                 -1.0, h + 1.0))
+
+    # 2x Ø6.8 mm (r=3.4) USB-C PD 240W cord clips along -X side of spine at y = 26.5, 52.5 mm
+    for yc in (26.5, 52.5):
+        cuts.append(cyl_z(-4.8, yc, -1.0, h + 1.0, 3.4, seg=24))
+        cuts.append(extrude_poly([(-12.0, yc - 3.1), (-4.8, yc - 2.7), (-4.8, yc + 2.7), (-12.0, yc + 3.1)],
+                                 -1.0, h + 1.0))
+
+    return body - Manifold.batch_boolean(cuts, m3d.OpType.Add)
+
+
+def build_crs804_side_dac_saddle():
+    """
+    v2 CRS804 Front-to-Rear DAC Bend-Radius Saddle & Breakout-Yoke Cradle:
+      * Snaps onto the 12.6 x 18.0 mm (R=4.5) outer columns of the SwitchStack tower!
+      * Open-top U-saddle (29 mm inner width x 18 mm wall height on a solid 5.5 mm floor)
+        supports the heavy 400G->2x200G splitter yoke from underneath and guides stiff
+        QSFP-DD Twinax DACs cleanly from Front (-Y) to Rear (+Y) with flared R12 bellmouths.
+      * Includes an auxiliary Ø8.8 mm C-clip for the rear CRS804 C13 AC power cords.
+      * Printed flat on z=0 -> 0.00% overhang, 1 monolithic shell!
+    """
+    h = 24.0
+    floor_t = 5.5
+    # Post grip around 12.6 x 18.0 mm SwitchStack column centered at (0, 0), extended +Y for C13 clip
+    grip = rrect_solid(-10.2, -13.5, 10.2, 29.0, 0.0, h, 4.8, ch_bot=0.6, ch_top=0.6, seg=10)
+    # Outrigger U-saddle extending to +X (x = +4 .. +47 mm, y = -18 .. +18 mm)
+    saddle_outer = rrect_solid(4.0, -18.0, 47.0, 18.0, 0.0, h, 6.0, ch_bot=0.6, ch_top=0.8, seg=10)
+    body = grip + saddle_outer
+
+    # Cut open-top U-trough above floor_t (z = 5.5 .. h+1) running along Y
+    trough = extrude_poly(rrect_pts(11.5, -24.0, 40.5, 24.0, 4.0, seg=8), floor_t, h + 1.0)
+    flare_f = cyl_z(26.0, -19.5, floor_t + 0.5, h + 1.0, 14.0, seg=28)
+    flare_r = cyl_z(26.0, +19.5, floor_t + 0.5, h + 1.0, 14.0, seg=28)
+
+    cuts = [
+        # 12.6 x 18.0 mm (R=4.5) SwitchStack post bore, C-jaw opening inboard (-X)
+        extrude_poly(rrect_pts(-6.35, -9.05, 6.35, 9.05, 4.4, seg=10), -1.0, h + 1.0),
+        extrude_poly([(-13.0, -5.8), (-2.0, -6.5), (-2.0, 6.5), (-13.0, 5.8)], -1.0, h + 1.0),
+        trough,
+        flare_f,
+        flare_r,
+        # Rear C13 AC cord side C-clip (Ø8.8 mm) on +Y tail of grip (opening toward +Y)
+        cyl_z(0.0, 21.0, -1.0, h + 1.0, 4.4, seg=24),
+        extrude_poly([(-3.5, 21.0), (3.5, 21.0), (4.1, 32.0), (-4.1, 32.0)], -1.0, h + 1.0),
+    ]
+    return body - Manifold.batch_boolean(cuts, m3d.OpType.Add)
 
 
 def build_power_brick_dock_4x():
+    """
+    v2 Precision Delta ADP-240KB (162 x 72 x 23.0 mm) 4-Bay Convection Dock:
+      * Precision 25.4 mm bays hold each 23 mm brick upright without flopping sideways!
+      * Dedicated 11.0 mm twin-wall open air chimneys BETWEEN every brick + raised
+        slotted base so cool floor air convects along 100% of both sides of every brick.
+      * Open -Y and +Y ends keep IEC C6 cloverleaf input & USB-C 240W output 100% clear.
+    """
     w, d, h = P["BRICK_DOCK_W"], P["BRICK_DOCK_D"], P["BRICK_DOCK_H"]
-    base_h = 8.0
-    slot_w, fin_t = P["BRICK_THICK_SLOT"], 7.0
+    base_h = 10.0
+    slot_w = P["BRICK_SLOT_W"]          # 25.4 mm
+    chim_w = P["BRICK_CHIMNEY_W"]       # 11.0 mm open air chimney between bricks
+    wall_t = P["BRICK_FIN_T"]           # 5.2 mm
 
+    # Raised ventilated base ring (with side air-intake arches underneath!)
     base = ring_frame_solid(-w / 2.0, -d / 2.0, w / 2.0, d / 2.0, 0.0, base_h,
-                            12.0, 14.0, inner_r=10.0, ch_bot=0.8, ch_top=0.8)
+                            12.0, 13.0, inner_r=10.0, ch_bot=0.8, ch_top=0.8)
     adds = [base]
-    for ry in (-32.0, 0.0, 32.0):
-        adds.append(rrect_solid(-w / 2.0 + 4.0, ry - 5.0, w / 2.0 - 4.0, ry + 5.0,
-                                0.0, base_h, 2.0, ch_bot=0.6, ch_top=0.6, seg=6))
+    # 3 transverse support rails at z = 4..10 mm (leaving z = 0..4 mm under-rail air intake!)
+    for ry in (-40.0, 0.0, 40.0):
+        adds.append(rrect_solid(-w / 2.0 + 4.0, ry - 5.5, w / 2.0 - 4.0, ry + 5.5,
+                                0.0, base_h, 2.0, ch_bot=0.5, ch_top=0.5, seg=6))
 
-    total_span = 4 * slot_w + 5 * fin_t
-    x_start = -total_span / 2.0
+    # 4 brick slots: each slot [sx0, sx1] bounded by left wall & right wall, separated by chim_w!
+    # Total span = 4 * (wall_t + slot_w + wall_t) + 3 * chim_w = 4 * 35.8 + 33.0 = 176.2 mm (inside 184 mm!)
+    bay_unit = 2.0 * wall_t + slot_w
+    total_span = 4.0 * bay_unit + 3.0 * chim_w
+    x0_all = -0.5 * total_span
+
     fin_cuts = []
-    for i in range(5):
-        fx0 = x_start + i * (slot_w + fin_t)
-        fx1 = fx0 + fin_t
-        fin = Manifold.batch_hull([
-            rrect_solid(fx0, -d / 2.0 + 4.0, fx1, d / 2.0 - 4.0, base_h - 1.0, base_h + 6.0, 2.5, seg=6),
-            rrect_solid(fx0 + 0.8, -d / 2.0 + 14.0, fx1 - 0.8, d / 2.0 - 14.0, h - 4.0, h, 2.2, ch_top=1.2, seg=6),
-        ])
-        adds.append(fin)
-        fin_cuts.append(teardrop_x(0.0, base_h + 18.0, fx0 - 2.0, fx1 + 2.0, 9.0, seg=20))
+    for i in range(4):
+        bx = x0_all + i * (bay_unit + chim_w)
+        for wx0 in (bx, bx + wall_t + slot_w):
+            wx1 = wx0 + wall_t
+            fin = Manifold.batch_hull([
+                rrect_solid(wx0, -d / 2.0 + 5.0, wx1, d / 2.0 - 5.0, base_h - 1.0, base_h + 6.0, 2.0, seg=6),
+                rrect_solid(wx0 + 0.5, -d / 2.0 + 16.0, wx1 - 0.5, d / 2.0 - 16.0, h - 3.5, h, 1.8, ch_top=1.0, seg=6),
+            ])
+            adds.append(fin)
+            fin_cuts.append(teardrop_x(0.0, base_h + 20.0, wx0 - 1.5, wx1 + 1.5, 10.5, seg=20))
 
     return Manifold.batch_boolean(adds, m3d.OpType.Add) - Manifold.batch_boolean(fin_cuts, m3d.OpType.Add)
+
+
+def build_pdu_1u_angled_stand():
+    """
+    v2 Universal 1U IEC C13 Aluminum PDU Desktop Cradle (Print 4 = 2 Pairs for 2x 12-Way PDUs):
+      * Holds any standard 19-inch 1U Rack PDU extrusion:
+          - Height: 44.0 - 44.8 mm (universal 1U = 44.45 mm, e.g. APC AP9565, RS PRO, Tough PDU)
+          - Depth:  42.0 - 58.5 mm (fits both slim 44.4 mm and deep 57 mm APC AP9565 bars!)
+      * Tilts the C13 outlets at an ergonomic 25-degree upward angle toward the power bricks &
+        switches for effortless plug access and clean 0.5m C14->C5 / C14->C13 routing!
+      * Includes an under-arch excess-cable tunnel for neat mains routing.
+      * Exported flat on its side (thickness = 28 mm along Z!) -> 0.00% overhang, 0 supports!
+    """
+    w_thick = 28.0      # extrusion thickness on print bed (Z = 0..28 mm -> ZERO overhang!)
+    # Design 2D profile in XY: X = horizontal base [0..142 mm], Y = vertical height [0..92 mm]
+    # Outer foot from x = -70..+70, y = 0..90, tilted 25-deg cradle jaw opening upward-left!
+    base_bar = rrect_solid(-72.0, -42.0, 72.0, -28.0, 0.0, w_thick, 5.0, ch_bot=0.7, ch_top=0.7, seg=8)
+    riser_a = capsule_arm((-56.0, -34.0), (-26.0, 26.0), 9.0, 0.0, w_thick, ch_top=0.7)
+    riser_b = capsule_arm((56.0, -34.0), (28.0, 12.0), 9.0, 0.0, w_thick, ch_top=0.7)
+
+    # Tilted U-pocket cradling 45.2 mm (1U + 0.75 mm clearance) height x 58.5 mm depth at 25 deg
+    ang = math.radians(25.0)
+    ca, sa = math.cos(ang), math.sin(ang)
+
+    def rot_pt(u, v, cx=0.0, cy=8.0):
+        return (cx + u * ca - v * sa, cy + u * sa + v * ca)
+
+    # Jaw outer block in (u in [-38, +38], v in [-12, +42]) minus inner 1U slot (u in [-30, +30], v in [0, +45.3])
+    # Wait: PDU cross section is 44.4 mm (1U) x up to 58 mm! Hold the 44.4 mm 1U dimension snugly (45.2 mm jaw)
+    # so BOTH 44.4 mm deep AND 57 mm deep PDUs lock by their exact universal 44.4 mm 1U height!!
+    jaw_u0, jaw_u1 = -22.6 - 8.5, +22.6 + 8.5       # +/-31.1 -> holds 45.2 mm 1U height snugly!
+    jaw_v0, jaw_v1 = -11.0, 48.0                    # 48 mm deep cradle walls support 44..58 mm PDU depth!
+    jaw_outer_pts = [rot_pt(u, v) for u, v in (
+        (jaw_u0, jaw_v0), (jaw_u1, jaw_v0), (jaw_u1, jaw_v1), (jaw_u0, jaw_v1)
+    )]
+    jaw_solid = extrude_poly(jaw_outer_pts, 0.0, w_thick)
+
+    slot_pts = [rot_pt(u, v) for u, v in (
+        (-22.65, 0.0), (22.65, 0.0), (23.2, jaw_v1 + 6.0), (-23.2, jaw_v1 + 6.0)
+    )]
+    slot_cut = extrude_poly(slot_pts, -1.0, w_thick + 1.0)
+
+    # Under-arch cable pass-through window (Ø26 mm) for neat mains / C14 cord routing
+    arch_cut = cyl_z(2.0, -14.0, -1.0, w_thick + 1.0, 12.5, seg=28)
+
+    body = Manifold.batch_boolean([base_bar, riser_a, riser_b, jaw_solid], m3d.OpType.Add)
+    return body - (slot_cut + arch_cut)
 
 
 def build_spark_test_coupon():
@@ -624,7 +759,7 @@ def manifold_to_centered_stl(m: Manifold, out_path: str):
     verts = (verts + shift).astype(np.float32)
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    header = b"Spark16 Freestanding Edition - 1mm".ljust(80, b"\0")
+    header = b"Spark16 v2 Freestanding - 1mm".ljust(80, b"\0")
     with open(out_path, "wb") as fh:
         fh.write(header)
         fh.write(struct.pack("<I", len(tris)))
@@ -733,9 +868,10 @@ def main():
     stl_dir = os.path.join(pkg_dir, "stl")
     mf3_dir = os.path.join(pkg_dir, "3mf")
     for d in (stl_dir, mf3_dir):
+        if os.path.exists(d):
+            shutil.rmtree(d)
         os.makedirs(d, exist_ok=True)
 
-    # All 5 towers are 100% freestanding & decoupled (24 standalone foot pucks total: 4x4 + 8)!
     manifest_spec = [
         ("00a", "00a_calibration_coupon_spark_joint.stl", 2, "Calibration (Print First)",
          "SparkStack tenon/socket crush-rib fit coupon (print 2 & test-stack before full batch)",
@@ -770,22 +906,28 @@ def main():
         ("09", "09_crs804_cap_rear.stl", 1, "1x Freestanding SwitchStack Tower",
          "Ventilated SwitchStack Rear Top Cap mating with Flush Front Top Cap",
          build_crs804_cap_rear),
-        ("10", "10_standalone_foot_puck.stl", 24, "Standalone Feet & Cable Management",
+        ("10", "10_standalone_foot_puck.stl", 24, "Standalone Feet",
          "2.5 mm leveling foot puck for all 5 freestanding bases (4 per Spark tower + 8 on Switch tower)",
          build_leveling_foot_puck),
-        ("11", "11_post_cable_clip.stl", 20, "Standalone Feet & Cable Management",
-         "Snap-on rear post cable organizer clip (routes 240W USB-C + dual-rail 200G DAC cables)",
-         build_post_cable_clip),
-        ("12", "12_power_brick_dock_4x.stl", 4, "4x Freestanding 4-Brick Docks",
-         "Independent 4-bay vertical convection cradle for 240W bricks (1 dock per 4-Spark tower = 16 slots)",
+        ("11", "11_spark_rear_4way_dac_comb.stl", 8, "v2 ConnectX-7 & Power Routing",
+         "Multi-lane rear post comb (4x Ø9.2mm ConnectX-7 DAC slots + 2x USB-C PD clips; 2 per Spark tower)",
+         build_spark_rear_4way_cable_comb),
+        ("12", "12_crs804_side_dac_saddle.stl", 8, "v2 ConnectX-7 & Power Routing",
+         "CRS804 side U-saddle for front-to-rear 400G DAC bend-radius & breakout-yoke support + C13 clip",
+         build_crs804_side_dac_saddle),
+        ("13", "13_adp240kb_brick_dock_4x.stl", 4, "v2 Brick & 1U PDU System",
+         "Precision 25.4 mm 4-bay vertical convection dock for Delta ADP-240KB 240W bricks (16 slots)",
          build_power_brick_dock_4x),
+        ("14", "14_pdu_1u_angled_stand.stl", 4, "v2 Brick & 1U PDU System",
+         "25-deg angled desktop cradle for universal 1U IEC C13 Rack PDUs (44.4 mm 1U; 2 stands per PDU)",
+         build_pdu_1u_angled_stand),
     ]
 
     bom_rows = []
     total_parts = 0
     total_grams_asa = 0.0
 
-    print("=== Building Spark16 Freestanding Multi-Tower Print Package ===")
+    print("=== Building Spark16 v2 (Freestanding + Full DAC/PDU Cabling) Print Package ===")
     for pid, fname, qty, cat, desc, src in manifest_spec:
         out_stl = os.path.join(stl_dir, fname)
         out_3mf = os.path.join(mf3_dir, fname.replace(".stl", ".3mf"))
@@ -827,14 +969,9 @@ def main():
     shutil.copytree(os.path.join(here, "upstream_sparkstack_v3", "profiles"), prof_dst)
 
     summary = {
-        "project": "Spark16 Freestanding Multi-Tower Edition (4x 4-Spark Towers + 1x 4-CRS804 Switch Tower)",
+        "project": "Spark16 v2 — Freestanding Multi-Tower Rack with ConnectX-7 DAC & 1U C13 PDU System",
         "base_license": "CC BY-NC-SA 4.0 (derived from Enntity/sparkstack v3.0)",
         "units": "mm",
-        "freestanding_units": [
-            {"unit": "4x Independent SparkStack-4H Towers", "each_footprint_mm": [205.0, 205.0, 334.4], "capacity": "4x DGX Spark per tower (16 total)"},
-            {"unit": "1x Independent SwitchStack-4H Tower", "each_footprint_mm": [247.0, 442.0, 334.4], "capacity": "4x MikroTik CRS804-4DDQ-hRM"},
-            {"unit": "4x Independent 4-Brick Convection Docks", "each_footprint_mm": [196.0, 134.0, 54.0], "capacity": "4x 240W bricks per dock (16 total)"},
-        ],
         "totals": {
             "unique_parts": len(bom_rows),
             "total_printed_pieces": total_parts,

@@ -1,41 +1,12 @@
 {
-  "project": "Spark16 Freestanding Multi-Tower Edition (4x 4-Spark Towers + 1x 4-CRS804 Switch Tower)",
+  "project": "Spark16 v2 — Freestanding Multi-Tower Rack with ConnectX-7 DAC & 1U C13 PDU System",
   "base_license": "CC BY-NC-SA 4.0 (derived from Enntity/sparkstack v3.0)",
   "units": "mm",
-  "freestanding_units": [
-    {
-      "unit": "4x Independent SparkStack-4H Towers",
-      "each_footprint_mm": [
-        205.0,
-        205.0,
-        334.4
-      ],
-      "capacity": "4x DGX Spark per tower (16 total)"
-    },
-    {
-      "unit": "1x Independent SwitchStack-4H Tower",
-      "each_footprint_mm": [
-        247.0,
-        442.0,
-        334.4
-      ],
-      "capacity": "4x MikroTik CRS804-4DDQ-hRM"
-    },
-    {
-      "unit": "4x Independent 4-Brick Convection Docks",
-      "each_footprint_mm": [
-        196.0,
-        134.0,
-        54.0
-      ],
-      "capacity": "4x 240W bricks per dock (16 total)"
-    }
-  ],
   "totals": {
-    "unique_parts": 14,
+    "unique_parts": 16,
     "total_printed_pieces": 88,
-    "estimated_asa_filament_kg": 5.15,
-    "recommended_spools_1kg": 6
+    "estimated_asa_filament_kg": 5.87,
+    "recommended_spools_1kg": 7
   },
   "bom": [
     {
@@ -230,7 +201,7 @@
       "file_stl": "10_standalone_foot_puck.stl",
       "file_3mf": "10_standalone_foot_puck.3mf",
       "qty": 24,
-      "category": "Standalone Feet & Cable Management",
+      "category": "Standalone Feet",
       "description": "2.5 mm leveling foot puck for all 5 freestanding bases (4 per Spark tower + 8 on Switch tower)",
       "dimensions_mm": [
         19.0,
@@ -244,37 +215,71 @@
     },
     {
       "id": "11",
-      "file_stl": "11_post_cable_clip.stl",
-      "file_3mf": "11_post_cable_clip.3mf",
-      "qty": 20,
-      "category": "Standalone Feet & Cable Management",
-      "description": "Snap-on rear post cable organizer clip (routes 240W USB-C + dual-rail 200G DAC cables)",
+      "file_stl": "11_spark_rear_4way_dac_comb.stl",
+      "file_3mf": "11_spark_rear_4way_dac_comb.3mf",
+      "qty": 8,
+      "category": "v2 ConnectX-7 & Power Routing",
+      "description": "Multi-lane rear post comb (4x Ø9.2mm ConnectX-7 DAC slots + 2x USB-C PD clips; 2 per Spark tower)",
       "dimensions_mm": [
-        23.0,
-        37.5,
-        14.0
+        23.2,
+        77.6,
+        16.0
       ],
-      "triangles": 548,
-      "solid_volume_cm3": 5.65,
-      "est_asa_unit_g": 3.8,
-      "est_asa_total_g": 76.0
+      "triangles": 1222,
+      "solid_volume_cm3": 13.8,
+      "est_asa_unit_g": 9.2,
+      "est_asa_total_g": 73.6
     },
     {
       "id": "12",
-      "file_stl": "12_power_brick_dock_4x.stl",
-      "file_3mf": "12_power_brick_dock_4x.3mf",
-      "qty": 4,
-      "category": "4x Freestanding 4-Brick Docks",
-      "description": "Independent 4-bay vertical convection cradle for 240W bricks (1 dock per 4-Spark tower = 16 slots)",
+      "file_stl": "12_crs804_side_dac_saddle.stl",
+      "file_3mf": "12_crs804_side_dac_saddle.3mf",
+      "qty": 8,
+      "category": "v2 ConnectX-7 & Power Routing",
+      "description": "CRS804 side U-saddle for front-to-rear 400G DAC bend-radius & breakout-yoke support + C13 clip",
       "dimensions_mm": [
-        196.0,
-        134.0,
-        54.0
+        57.2,
+        47.0,
+        24.0
       ],
-      "triangles": 2964,
-      "solid_volume_cm3": 267.58,
-      "est_asa_unit_g": 178.4,
-      "est_asa_total_g": 713.6
+      "triangles": 872,
+      "solid_volume_cm3": 24.51,
+      "est_asa_unit_g": 16.3,
+      "est_asa_total_g": 130.4
+    },
+    {
+      "id": "13",
+      "file_stl": "13_adp240kb_brick_dock_4x.stl",
+      "file_3mf": "13_adp240kb_brick_dock_4x.3mf",
+      "qty": 4,
+      "category": "v2 Brick & 1U PDU System",
+      "description": "Precision 25.4 mm 4-bay vertical convection dock for Delta ADP-240KB 240W bricks (16 slots)",
+      "dimensions_mm": [
+        184.0,
+        144.0,
+        60.0
+      ],
+      "triangles": 4264,
+      "solid_volume_cm3": 352.24,
+      "est_asa_unit_g": 234.8,
+      "est_asa_total_g": 939.2
+    },
+    {
+      "id": "14",
+      "file_stl": "14_pdu_1u_angled_stand.stl",
+      "file_3mf": "14_pdu_1u_angled_stand.3mf",
+      "qty": 4,
+      "category": "v2 Brick & 1U PDU System",
+      "description": "25-deg angled desktop cradle for universal 1U IEC C13 Rack PDUs (44.4 mm 1U; 2 stands per PDU)",
+      "dimensions_mm": [
+        144.0,
+        107.6,
+        28.0
+      ],
+      "triangles": 640,
+      "solid_volume_cm3": 140.48,
+      "est_asa_unit_g": 93.6,
+      "est_asa_total_g": 374.4
     }
   ]
 }

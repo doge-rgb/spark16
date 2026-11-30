@@ -1,9 +1,9 @@
 # 3D Print Production Specification & BOM (For Print Studio)
 
-**Project:** Spark16 Freestanding Multi-Tower Edition (4× Independent 4-Spark Towers + 1× Independent 4-CRS804 Switch Tower)  
+**Project:** Spark16 v2 — Freestanding Multi-Tower Edition with ConnectX-7 DAC & 1U C13 PDU System  
 **Units:** `1 STL unit = 1.0 mm` (3MF files are also pre-scaled in `millimeter` and pre-centered for `256 × 256 mm` enclosed FDM build plates)  
-**Max Part Envelope:** `247.0 × 225.5 × 87.0 mm` (Fits standard `256 × 256 mm` Bambu Lab P1S / X1C / X1E / H2D plates, clearing the `[0..18, 0..28]` front-left cutter zone when shifted +8 mm in Y)  
-**Supports Required:** **NONE (`Supports = OFF` on ALL 14 parts)** — all sockets use 45° conical roofs, all horizontal M3 cross-holes use 45° teardrops, and all split joints use vertical Z-extruded dovetails.
+**Max Part Envelope:** `247.0 × 225.5 × 87.0 mm` (Fits standard `256 × 256 mm` Bambu Lab P1S / X1C / X1E / H2D plates, clearing the `[0..18, 0..28]` front-left cutter zone when shifted `+8 mm` in Y)  
+**Supports Required:** **NONE (`Supports = OFF` on ALL 16 parts)** — all sockets use 45° conical roofs, all horizontal M3 cross-holes use 45° teardrops, all split joints use vertical Z-extruded dovetails, and all cable combs/saddles print flat on `Z=0`.
 
 ---
 
@@ -23,19 +23,19 @@ Because the modular towers rely on press-fit crush ribs (`0.10 mm/side` interfer
 ## 2. Material & Slicer Settings
 
 * **Recommended Material (Primary):** **Matte / Satin ASA** (preferred — low gloss hides layer lines, high heat deflection ~98–105 °C, ~0.6% shrinkage already compensated in CAD clearances) or **ABS**.
-  * *Recommended Color Scheme:* Architectural Off-White / Warm Grey (or Matte Charcoal Black) for `01`–`09`, `11`; Dark Charcoal / Black for `10` (feet) and `12` (power-brick docks).
-  * *Alternative Material (if non-enclosed farm):* **High-Temp PETG / PETG-CF** *(Do **NOT** use PLA — sustained 80 °C+ AI cluster exhaust will soften and creep PLA under load).*
+  * *Recommended Two-Tone Scheme:* Architectural Off-White / Warm Grey (or Matte Charcoal) for `01`–`09`, `11`, `12`; Dark Charcoal / Matte Black for `10` (feet), `13` (power-brick docks), and `14` (1U PDU stands).
+  * *Alternative Material (if non-enclosed farm):* **High-Temp PETG / PETG-CF** *(Do **NOT** use PLA — sustained 80 °C+ AI cluster exhaust and 240W power-brick heat will soften and creep PLA under load).*
 * **Nozzle:** `0.4 mm`
 * **Layer Height:** `0.20 mm` (`0.20 mm` first layer)
-* **Wall Loops (Perimeters):** **`4 walls`** (mandatory for column & tenon structural stiffness)
+* **Wall Loops (Perimeters):** **`4 walls`** (mandatory for column, tenon, and cable-comb structural stiffness)
 * **Top / Bottom Shell Layers:** `5 top` / `5 bottom` (`1.0 mm` shell)
 * **Infill:** **`25% – 30% Gyroid` or `Cubic`**
 * **Supports:** **`Disabled / OFF` on every part**
-* **Bed Adhesion (ASA / ABS):** Enclosed chamber, `100–105 °C` textured PEI plate, `10–15%` cooling fan, **`5 mm` outer brim** (or mouse-ear brims on corners) for `01`–`09` and `12`. Allow bed to cool below `45 °C` before part removal.
+* **Bed Adhesion (ASA / ABS):** Enclosed chamber, `100–105 °C` textured PEI plate, `10–15%` cooling fan, **`5 mm` outer brim** (or mouse-ear brims on corners) for `01`–`09`, `13`, and `14`. Allow bed to cool below `45 °C` before part removal.
 
 ---
 
-## 3. Complete Bill of Materials (88 Printed Pieces Total, ~5.15 kg ASA)
+## 3. Complete Bill of Materials (88 Printed Pieces across 16 Unique Files, ~5.87 kg ASA)
 
 | ID | File Name (`stl/` or `3mf/`) | Qty | Envelope (X × Y × Z mm) | Est. Unit Mass (ASA) | Est. Subtotal | Print Orientation |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -51,6 +51,8 @@ Because the modular towers rely on press-fit crush ribs (`0.10 mm/side` interfer
 | `08` | `08_crs804_cap_front_flush` | **1** | `245.6 × 218.5 × 20.4` | 133.9 g | 133.9 g | As exported (sockets opening DOWN on bed) |
 | `09` | `09_crs804_cap_rear` | **1** | `245.6 × 218.5 × 20.4` | 133.4 g | 133.4 g | As exported |
 | `10` | `10_standalone_foot_puck` | **24** | `19.0 × 19.0 × 4.8` | 0.7 g | 16.8 g | Batch all 24 on 1 plate (`Z=0` flat) |
-| `11` | `11_post_cable_clip` | **20** | `23.0 × 37.5 × 14.0` | 3.8 g | 76.0 g | Batch all 20 on same plate as `10` |
-| `12` | `12_power_brick_dock_4x` | **4** | `196.0 × 134.0 × 54.0` | 178.4 g | 713.6 g | As exported (fins pointing UP) |
-| **TOTAL** | **14 Unique Files** | **88 pcs** | — | — | **~5,147 g (~5.15 kg)** | **~35–38 build plates total** |
+| `11` | `11_spark_rear_4way_dac_comb` | **8** | `23.2 × 77.6 × 16.0` | 9.2 g | 73.6 g | Batch all 8 flat on `Z=0` |
+| `12` | `12_crs804_side_dac_saddle` | **8** | `57.2 × 47.0 × 24.0` | 16.3 g | 130.4 g | Batch all 8 flat on `Z=0` (U-trough opening UP) |
+| `13` | `13_adp240kb_brick_dock_4x` | **4** | `184.0 × 144.0 × 60.0` | 234.8 g | 939.2 g | As exported (chimney fins pointing UP) |
+| `14` | `14_pdu_1u_angled_stand` | **4** | `144.0 × 107.6 × 28.0` | 93.6 g | 374.4 g | Batch 2 per plate flat on `Z=0` |
+| **TOTAL** | **16 Unique Files** | **88 pcs** | — | — | **~5,875 g (~5.87 kg)** | **~39–42 build plates total (~7 spools ASA)** |
