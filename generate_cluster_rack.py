@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
 """
-Spark16 — Modular 3D-Printable Cluster Rack (16x NVIDIA DGX Spark + 4x MikroTik CRS804)
-=======================================================================================
-Extends Enntity/sparkstack v3.0 (CC BY-NC-SA 4.0) into a uniform, flat-roofline
-5-column monolith (334.4 mm uniform height across all 5 columns):
+Spark16 — Modular Freestanding 3D-Printable Cluster Racks
+(4x Independent 4-High DGX Spark Towers + 1x Independent 4-High CRS804 Switch Tower)
+====================================================================================
+Extends Enntity/sparkstack v3.0 (CC BY-NC-SA 4.0) into a decoupled, freestanding
+multi-tower system (uniform 334.4 mm tower height, zero inter-tower rigid coupling):
 
-  [Col 1: 4x Spark] [Col 2: 4x Spark] [Col 3: 4x CRS804] [Col 4: 4x Spark] [Col 5: 4x Spark]
-  Total: 16x DGX Spark + 4x CRS804-4DDQ-hRM + Top-Cap Portal-Frame Ties + 4x 4-Brick Rear Docks (16 bricks)
+  * 4x Independent SparkStack Towers (4x DGX Spark per tower = 16 nodes total, 205 x 205 x 334.4 mm each)
+  * 1x Independent SwitchStack Tower (4x MikroTik CRS804-4DDQ-hRM, 247 x 442 x 334.4 mm)
+  * 4x Independent 4-Bay Power-Brick Convection Docks (1 dock per 4-Spark tower = 16 bricks total)
 
-Key Mechanical Guarantees:
-  * 100% manifold, watertight, single-shell binary STLs (verified by validate_stl.py).
-  * Every single part fits inside <= 247.0 x 225.5 x 87.0 mm (100% compatible with
-    standard 256 x 256 mm enclosed FDM build plates).
-  * Zero supports required on every part (45-deg self-supporting chamfers, conical
-    socket roofs, teardrop horizontal M3 pin holes, vertical Z-extruded dovetails).
+Every tower is completely freestanding and movable independently, allowing flexible
+placement across desks, shelves, or two-row / L-desk layouts.
 """
 
 import csv
@@ -42,7 +40,7 @@ P = {
     "SPARK_POST_C": 84.0,
     "SPARK_BASE": 205.0,
     "SPARK_RING_OUT": 200.0,
-    "SPARK_CAP": 196.0,         # x, y in [-98.0, +98.0], 14.0 mm wall
+    "SPARK_CAP": 196.0,
     "PITCH": 76.0,
     "BASE_T": 10.0,
     "RING_T": 10.0,
@@ -60,7 +58,6 @@ P = {
     "PIN_Z": 5.5,
     "FOOT_D": 14.0,
     "FOOT_H": 2.5,
-    "COL_GAP": 8.0,
 
     # MikroTik CRS804-4DDQ-hRM: 218 (W) x 387 (D) x 44 (H) mm, 2.18 kg
     "SW_W": 218.0,
@@ -75,10 +72,10 @@ P = {
     "SW_TENON_X": 8.4,
     "SW_TENON_Y": 10.6,
     "SW_TENON_R": 2.8,
-    "SW_BASE_W": 247.0,         # x in [-123.5, +123.5]
+    "SW_BASE_W": 247.0,         # wide low base for rock-solid freestanding 37.3 deg lateral stability
     "SW_BASE_R": 14.0,
     "SW_RING_R": 12.0,
-    "SW_BEAM_W": 14.0,          # matches SparkStack Cap 14.0 mm rim width!
+    "SW_BEAM_W": 14.0,
     "SW_ARM_R": 7.5,
     "SW_ARM_T": 8.0,
     "SW_PAD_D": 14.0,
@@ -491,18 +488,11 @@ def build_crs804_base_half(is_front):
 
 
 def build_crs804_cap_front_flush():
-    """
-    Flush Open-Frame SwitchStack Front Top Cap ('SwitchStack', 20.35 mm height):
-      * Matches SparkStack Cap height (20.4 mm) and 14.0 mm rim width so all 5 columns
-        form a single 334.4 mm architectural roofline!
-      * Large open center window above CRS804 #4 for unobstructed heat rise.
-    """
     t = CAP_T
     y0, y1 = P["Y_TIER_FRONT"], Y_SPLIT
-    wall = P["SW_BEAM_W"]                       # 14.0 mm side wall
+    wall = P["SW_BEAM_W"]
     outer = rrect_solid(-SW_POST_X_OUT, y0, SW_POST_X_OUT, y1 + 14.0, 0.0, t, P["SW_RING_R"],
                         ch_bot=1.2, ch_top=1.5, seg=12)
-    # Keep y open right through Y_SPLIT (matching Rear Cap) so Front + Rear form one clean open ring!
     win = extrude_poly(rrect_pts(-SW_POST_X_OUT + wall, y0 + 18.0,
                                  SW_POST_X_OUT - wall, y1 + 20.0, 22.0, seg=12), -1.0, t + 1.0)
     clip = extrude_poly([(-300, y0 - 5), (300, y0 - 5), (300, y1), (-300, y1)], -2.0, t + 20.0)
@@ -548,45 +538,6 @@ def build_crs804_cap_rear():
         cuts.append(teardrop_x(Y_SPLIT + 2.2, 8.0, xc - 16.0, xc + 16.0, P["PIN_D"] / 2.0))
 
     return (Manifold.batch_boolean(adds, m3d.OpType.Add) ^ clip) - Manifold.batch_boolean(cuts, m3d.OpType.Add)
-
-
-def build_base_bridge_clip():
-    span_c = 18.5 + P["COL_GAP"] + 18.5         # 45.0 mm
-    boss_r = (P["FOOT_D"] - 0.35) / 2.0
-    plate = capsule_arm((-span_c / 2.0, 0.0), (span_c / 2.0, 0.0), 10.5, 0.0, 2.5, ch_top=0.4)
-    b1 = cyl_z(-span_c / 2.0, 0.0, 2.0, 2.5 + 2.2, boss_r)
-    b2 = cyl_z(+span_c / 2.0, 0.0, 2.0, 2.5 + 2.2, boss_r)
-    c1 = cone_z(-span_c / 2.0, 0.0, 2.5 + 1.4, 2.5 + 2.3, boss_r, boss_r - 0.8)
-    c2 = cone_z(+span_c / 2.0, 0.0, 2.5 + 1.4, 2.5 + 2.3, boss_r, boss_r - 0.8)
-    spacer = rrect_solid(-P["COL_GAP"] / 2.0 + 0.15, -9.0, P["COL_GAP"] / 2.0 - 0.15, 9.0,
-                         2.0, 7.5, 1.8, ch_top=0.8, seg=6)
-    return Manifold.batch_boolean([plate, b1, b2, c1, c2, spacer], m3d.OpType.Add)
-
-
-def build_top_cap_bridge_clip(gap_between_caps: float, rim_w: float = 14.0):
-    """
-    Roofline Tie-Clip (exported upside-down flat on z=0 -> 0.00% overhang!):
-      * Drops from above onto two adjacent 14.0 mm wide Top Cap side rims across `gap_between_caps`,
-        locking all 5 columns at z = 334.4 mm into a single rigid portal frame!
-    """
-    clr = 0.25
-    slot = rim_w + 2.0 * clr
-    wall = 3.2
-    leg_h = 7.0
-    top_t = 3.2
-    depth_y = 18.0
-
-    g_half = gap_between_caps / 2.0 - clr
-    x_outer = g_half + slot + wall
-    bridge = rrect_solid(-x_outer, -depth_y / 2.0, x_outer, depth_y / 2.0,
-                         0.0, top_t, 3.0, ch_bot=0.5, ch_top=0.4, seg=8)
-    center_rib = rrect_solid(-g_half, -depth_y / 2.0 + 1.0, g_half, depth_y / 2.0 - 1.0,
-                             top_t - 0.5, top_t + leg_h, 2.0, ch_top=0.8, seg=6)
-    leg_l = rrect_solid(-x_outer, -depth_y / 2.0 + 1.0, -x_outer + wall, depth_y / 2.0 - 1.0,
-                        top_t - 0.5, top_t + leg_h, 1.4, ch_top=0.7, seg=6)
-    leg_r = rrect_solid(x_outer - wall, -depth_y / 2.0 + 1.0, x_outer, depth_y / 2.0 - 1.0,
-                        top_t - 0.5, top_t + leg_h, 1.4, ch_top=0.7, seg=6)
-    return Manifold.batch_boolean([bridge, center_rib, leg_l, leg_r], m3d.OpType.Add)
 
 
 def build_leveling_foot_puck():
@@ -673,7 +624,7 @@ def manifold_to_centered_stl(m: Manifold, out_path: str):
     verts = (verts + shift).astype(np.float32)
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    header = b"Spark16 Cluster Edition - 1mm units".ljust(80, b"\0")
+    header = b"Spark16 Freestanding Edition - 1mm".ljust(80, b"\0")
     with open(out_path, "wb") as fh:
         fh.write(header)
         fh.write(struct.pack("<I", len(tris)))
@@ -784,9 +735,7 @@ def main():
     for d in (stl_dir, mf3_dir):
         os.makedirs(d, exist_ok=True)
 
-    # Cap gaps across the 4 seams at z = 334.4 mm:
-    # Spark<->Spark cap gap: (205 + 8) - 196 = 17.0 mm
-    # Spark<->CRS804 cap gap: (247/2 + 8 + 205/2) - (245.6/2 + 196/2) = 234.0 - 220.8 = 13.2 mm
+    # All 5 towers are 100% freestanding & decoupled (24 standalone foot pucks total: 4x4 + 8)!
     manifest_spec = [
         ("00a", "00a_calibration_coupon_spark_joint.stl", 2, "Calibration (Print First)",
          "SparkStack tenon/socket crush-rib fit coupon (print 2 & test-stack before full batch)",
@@ -794,50 +743,41 @@ def main():
         ("00b", "00b_calibration_coupon_crs804_dovetail.stl", 2, "Calibration (Print First)",
          "CRS804 post tenon/socket + vertical Z-dovetail slide-fit coupon (print 2 & test fit)",
          build_test_coupon_crs804_dovetail),
-        ("01", "01_spark_base.stl", 4, "DGX Spark Towers (Cols 1,2,4,5)",
-         "SparkStack v3.0 Base (205x205 mm) for the 4x 4-high DGX Spark columns",
+        ("01", "01_spark_base.stl", 4, "4x Freestanding SparkStack Towers",
+         "Standalone SparkStack v3.0 Base (205x205 mm, 1 per 4-high Spark tower)",
          os.path.join(ref_stl_dir, "sparkstack_v3_0_base.stl")),
-        ("02", "02_spark_tier_pinned.stl", 16, "DGX Spark Towers (4x4 = 16 Bays)",
-         "SparkStack v3.0 Tier with M3 pin bore open through rail (4 per column x 4 columns = 16 bays)",
+        ("02", "02_spark_tier_pinned.stl", 16, "4x Freestanding SparkStack Towers",
+         "SparkStack v3.0 Tier with M3 pin bore open through rail (4 per tower x 4 towers = 16 bays)",
          os.path.join(ref_stl_dir, "sparkstack_v3_0_tier_pinned.stl")),
-        ("03", "03_spark_cap.stl", 4, "DGX Spark Towers (Cols 1,2,4,5)",
-         "SparkStack v3.0 Top Cap with debossed logo + wordmark (1 per Spark column, z_top = 334.4 mm)",
+        ("03", "03_spark_cap.stl", 4, "4x Freestanding SparkStack Towers",
+         "SparkStack v3.0 Top Cap with debossed logo + wordmark (1 per standalone Spark tower)",
          os.path.join(ref_stl_dir, "sparkstack_v3_0_cap.stl")),
-        ("04", "04_crs804_base_front.stl", 1, "CRS804 Center Spine (Col 3)",
-         "SwitchStack Base - Front Half (locks to Rear Half via Z-dovetail + M3 bolt)",
+        ("04", "04_crs804_base_front.stl", 1, "1x Freestanding SwitchStack Tower",
+         "Standalone SwitchStack Base - Front Half (slides onto Rear Half via Z-dovetail + M3 pin)",
          lambda: build_crs804_base_half(is_front=True)),
-        ("05", "05_crs804_base_rear.stl", 1, "CRS804 Center Spine (Col 3)",
-         "SwitchStack Base - Rear Half",
+        ("05", "05_crs804_base_rear.stl", 1, "1x Freestanding SwitchStack Tower",
+         "Standalone SwitchStack Base - Rear Half",
          lambda: build_crs804_base_half(is_front=False)),
-        ("06", "06_crs804_tier_front.stl", 4, "CRS804 Center Spine (4x CRS804 Bays)",
+        ("06", "06_crs804_tier_front.stl", 4, "1x Freestanding SwitchStack Tower",
          "SwitchStack CRS804 Tier - Front Half (1 per CRS804 switch x 4 tiers, 76 mm pitch)",
          lambda: build_sw_half_tier(is_front=True)),
-        ("07", "07_crs804_tier_rear.stl", 4, "CRS804 Center Spine (4x CRS804 Bays)",
+        ("07", "07_crs804_tier_rear.stl", 4, "1x Freestanding SwitchStack Tower",
          "SwitchStack CRS804 Tier - Rear Half (1 per CRS804 switch x 4 tiers, 76 mm pitch)",
          lambda: build_sw_half_tier(is_front=False)),
-        ("08", "08_crs804_cap_front_flush.stl", 1, "CRS804 Center Spine (Col 3)",
-         "Flush SwitchStack Front Top Cap ('SwitchStack', z_top = 334.4 mm matching all 4 Spark columns!)",
+        ("08", "08_crs804_cap_front_flush.stl", 1, "1x Freestanding SwitchStack Tower",
+         "Flush SwitchStack Front Top Cap ('SwitchStack', matching 334.4 mm tower height)",
          build_crs804_cap_front_flush),
-        ("09", "09_crs804_cap_rear.stl", 1, "CRS804 Center Spine (Col 3)",
+        ("09", "09_crs804_cap_rear.stl", 1, "1x Freestanding SwitchStack Tower",
          "Ventilated SwitchStack Rear Top Cap mating with Flush Front Top Cap",
          build_crs804_cap_rear),
-        ("10", "10_base_bridge_clip.stl", 8, "Alignment & Portal-Frame Ties",
-         "Bottom inter-column base alignment bridge (locks all 5 bases at 8.0 mm gap & flush front)",
-         build_base_bridge_clip),
-        ("11", "11_leveling_foot_puck.stl", 10, "Alignment & Portal-Frame Ties",
-         "Matching 2.5 mm leveling foot puck for un-bridged outer/rear Ø14 mm base recesses",
+        ("10", "10_standalone_foot_puck.stl", 24, "Standalone Feet & Cable Management",
+         "2.5 mm leveling foot puck for all 5 freestanding bases (4 per Spark tower + 8 on Switch tower)",
          build_leveling_foot_puck),
-        ("12", "12_top_cap_tie_spark_to_spark.stl", 4, "Alignment & Portal-Frame Ties",
-         "Roofline top-cap U-tie bridging Col 1<->Col 2 and Col 4<->Col 5 (17.0 mm cap gap, 0 overhang)",
-         lambda: build_top_cap_bridge_clip(gap_between_caps=17.0, rim_w=14.0)),
-        ("13", "13_top_cap_tie_spark_to_crs804.stl", 4, "Alignment & Portal-Frame Ties",
-         "Roofline top-cap U-tie bridging Col 2<->Col 3 and Col 3<->Col 4 (13.2 mm cap gap, 0 overhang)",
-         lambda: build_top_cap_bridge_clip(gap_between_caps=13.2, rim_w=14.0)),
-        ("14", "14_post_cable_clip.stl", 20, "Cable & Power Management",
+        ("11", "11_post_cable_clip.stl", 20, "Standalone Feet & Cable Management",
          "Snap-on rear post cable organizer clip (routes 240W USB-C + dual-rail 200G DAC cables)",
          build_post_cable_clip),
-        ("15", "15_power_brick_dock_4x.stl", 4, "Cable & Power Management",
-         "4-Bay vertical convection cradle for 240W power bricks (4x4 = 16 slots behind Spark wings)",
+        ("12", "12_power_brick_dock_4x.stl", 4, "4x Freestanding 4-Brick Docks",
+         "Independent 4-bay vertical convection cradle for 240W bricks (1 dock per 4-Spark tower = 16 slots)",
          build_power_brick_dock_4x),
     ]
 
@@ -845,7 +785,7 @@ def main():
     total_parts = 0
     total_grams_asa = 0.0
 
-    print("=== Building Spark16 (16x DGX Spark + 4x CRS804 Uniform Monolith) Print Package ===")
+    print("=== Building Spark16 Freestanding Multi-Tower Print Package ===")
     for pid, fname, qty, cat, desc, src in manifest_spec:
         out_stl = os.path.join(stl_dir, fname)
         out_3mf = os.path.join(mf3_dir, fname.replace(".stl", ".3mf"))
@@ -887,19 +827,14 @@ def main():
     shutil.copytree(os.path.join(here, "upstream_sparkstack_v3", "profiles"), prof_dst)
 
     summary = {
-        "project": "Spark16 Cluster Edition (16x NVIDIA DGX Spark + 4x MikroTik CRS804-4DDQ-hRM)",
+        "project": "Spark16 Freestanding Multi-Tower Edition (4x 4-Spark Towers + 1x 4-CRS804 Switch Tower)",
         "base_license": "CC BY-NC-SA 4.0 (derived from Enntity/sparkstack v3.0)",
         "units": "mm",
-        "cluster_layout": {
-            "columns": [
-                {"col": 1, "role": "Left Outer Column", "devices": "4x DGX Spark", "height_mm": 334.4},
-                {"col": 2, "role": "Left Inner Column", "devices": "4x DGX Spark", "height_mm": 334.4},
-                {"col": 3, "role": "Center Switch Spine", "devices": "4x CRS804-4DDQ-hRM", "height_mm": 334.4},
-                {"col": 4, "role": "Right Inner Column", "devices": "4x DGX Spark", "height_mm": 334.4},
-                {"col": 5, "role": "Right Outer Column", "devices": "4x DGX Spark", "height_mm": 334.4},
-            ],
-            "overall_footprint_mm": {"width": 1099.0, "center_depth": 442.0, "wing_depth": 205.0, "uniform_height": 334.4},
-        },
+        "freestanding_units": [
+            {"unit": "4x Independent SparkStack-4H Towers", "each_footprint_mm": [205.0, 205.0, 334.4], "capacity": "4x DGX Spark per tower (16 total)"},
+            {"unit": "1x Independent SwitchStack-4H Tower", "each_footprint_mm": [247.0, 442.0, 334.4], "capacity": "4x MikroTik CRS804-4DDQ-hRM"},
+            {"unit": "4x Independent 4-Brick Convection Docks", "each_footprint_mm": [196.0, 134.0, 54.0], "capacity": "4x 240W bricks per dock (16 total)"},
+        ],
         "totals": {
             "unique_parts": len(bom_rows),
             "total_printed_pieces": total_parts,

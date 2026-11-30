@@ -1,51 +1,40 @@
 {
-  "project": "Spark16 Cluster Edition (16x NVIDIA DGX Spark + 4x MikroTik CRS804-4DDQ-hRM)",
+  "project": "Spark16 Freestanding Multi-Tower Edition (4x 4-Spark Towers + 1x 4-CRS804 Switch Tower)",
   "base_license": "CC BY-NC-SA 4.0 (derived from Enntity/sparkstack v3.0)",
   "units": "mm",
-  "cluster_layout": {
-    "columns": [
-      {
-        "col": 1,
-        "role": "Left Outer Column",
-        "devices": "4x DGX Spark",
-        "height_mm": 334.4
-      },
-      {
-        "col": 2,
-        "role": "Left Inner Column",
-        "devices": "4x DGX Spark",
-        "height_mm": 334.4
-      },
-      {
-        "col": 3,
-        "role": "Center Switch Spine",
-        "devices": "4x CRS804-4DDQ-hRM",
-        "height_mm": 334.4
-      },
-      {
-        "col": 4,
-        "role": "Right Inner Column",
-        "devices": "4x DGX Spark",
-        "height_mm": 334.4
-      },
-      {
-        "col": 5,
-        "role": "Right Outer Column",
-        "devices": "4x DGX Spark",
-        "height_mm": 334.4
-      }
-    ],
-    "overall_footprint_mm": {
-      "width": 1099.0,
-      "center_depth": 442.0,
-      "wing_depth": 205.0,
-      "uniform_height": 334.4
+  "freestanding_units": [
+    {
+      "unit": "4x Independent SparkStack-4H Towers",
+      "each_footprint_mm": [
+        205.0,
+        205.0,
+        334.4
+      ],
+      "capacity": "4x DGX Spark per tower (16 total)"
+    },
+    {
+      "unit": "1x Independent SwitchStack-4H Tower",
+      "each_footprint_mm": [
+        247.0,
+        442.0,
+        334.4
+      ],
+      "capacity": "4x MikroTik CRS804-4DDQ-hRM"
+    },
+    {
+      "unit": "4x Independent 4-Brick Convection Docks",
+      "each_footprint_mm": [
+        196.0,
+        134.0,
+        54.0
+      ],
+      "capacity": "4x 240W bricks per dock (16 total)"
     }
-  },
+  ],
   "totals": {
-    "unique_parts": 17,
-    "total_printed_pieces": 90,
-    "estimated_asa_filament_kg": 5.19,
+    "unique_parts": 14,
+    "total_printed_pieces": 88,
+    "estimated_asa_filament_kg": 5.15,
     "recommended_spools_1kg": 6
   },
   "bom": [
@@ -88,8 +77,8 @@
       "file_stl": "01_spark_base.stl",
       "file_3mf": "01_spark_base.3mf",
       "qty": 4,
-      "category": "DGX Spark Towers (Cols 1,2,4,5)",
-      "description": "SparkStack v3.0 Base (205x205 mm) for the 4x 4-high DGX Spark columns",
+      "category": "4x Freestanding SparkStack Towers",
+      "description": "Standalone SparkStack v3.0 Base (205x205 mm, 1 per 4-high Spark tower)",
       "dimensions_mm": [
         205.0,
         205.0,
@@ -105,8 +94,8 @@
       "file_stl": "02_spark_tier_pinned.stl",
       "file_3mf": "02_spark_tier_pinned.3mf",
       "qty": 16,
-      "category": "DGX Spark Towers (4x4 = 16 Bays)",
-      "description": "SparkStack v3.0 Tier with M3 pin bore open through rail (4 per column x 4 columns = 16 bays)",
+      "category": "4x Freestanding SparkStack Towers",
+      "description": "SparkStack v3.0 Tier with M3 pin bore open through rail (4 per tower x 4 towers = 16 bays)",
       "dimensions_mm": [
         200.0,
         200.0,
@@ -122,8 +111,8 @@
       "file_stl": "03_spark_cap.stl",
       "file_3mf": "03_spark_cap.3mf",
       "qty": 4,
-      "category": "DGX Spark Towers (Cols 1,2,4,5)",
-      "description": "SparkStack v3.0 Top Cap with debossed logo + wordmark (1 per Spark column, z_top = 334.4 mm)",
+      "category": "4x Freestanding SparkStack Towers",
+      "description": "SparkStack v3.0 Top Cap with debossed logo + wordmark (1 per standalone Spark tower)",
       "dimensions_mm": [
         196.0,
         196.0,
@@ -139,8 +128,8 @@
       "file_stl": "04_crs804_base_front.stl",
       "file_3mf": "04_crs804_base_front.3mf",
       "qty": 1,
-      "category": "CRS804 Center Spine (Col 3)",
-      "description": "SwitchStack Base - Front Half (locks to Rear Half via Z-dovetail + M3 bolt)",
+      "category": "1x Freestanding SwitchStack Tower",
+      "description": "Standalone SwitchStack Base - Front Half (slides onto Rear Half via Z-dovetail + M3 pin)",
       "dimensions_mm": [
         247.0,
         225.5,
@@ -156,8 +145,8 @@
       "file_stl": "05_crs804_base_rear.stl",
       "file_3mf": "05_crs804_base_rear.3mf",
       "qty": 1,
-      "category": "CRS804 Center Spine (Col 3)",
-      "description": "SwitchStack Base - Rear Half",
+      "category": "1x Freestanding SwitchStack Tower",
+      "description": "Standalone SwitchStack Base - Rear Half",
       "dimensions_mm": [
         247.0,
         221.0,
@@ -173,7 +162,7 @@
       "file_stl": "06_crs804_tier_front.stl",
       "file_3mf": "06_crs804_tier_front.3mf",
       "qty": 4,
-      "category": "CRS804 Center Spine (4x CRS804 Bays)",
+      "category": "1x Freestanding SwitchStack Tower",
       "description": "SwitchStack CRS804 Tier - Front Half (1 per CRS804 switch x 4 tiers, 76 mm pitch)",
       "dimensions_mm": [
         245.6,
@@ -190,7 +179,7 @@
       "file_stl": "07_crs804_tier_rear.stl",
       "file_3mf": "07_crs804_tier_rear.3mf",
       "qty": 4,
-      "category": "CRS804 Center Spine (4x CRS804 Bays)",
+      "category": "1x Freestanding SwitchStack Tower",
       "description": "SwitchStack CRS804 Tier - Rear Half (1 per CRS804 switch x 4 tiers, 76 mm pitch)",
       "dimensions_mm": [
         245.6,
@@ -207,8 +196,8 @@
       "file_stl": "08_crs804_cap_front_flush.stl",
       "file_3mf": "08_crs804_cap_front_flush.3mf",
       "qty": 1,
-      "category": "CRS804 Center Spine (Col 3)",
-      "description": "Flush SwitchStack Front Top Cap ('SwitchStack', z_top = 334.4 mm matching all 4 Spark columns!)",
+      "category": "1x Freestanding SwitchStack Tower",
+      "description": "Flush SwitchStack Front Top Cap ('SwitchStack', matching 334.4 mm tower height)",
       "dimensions_mm": [
         245.6,
         218.5,
@@ -224,7 +213,7 @@
       "file_stl": "09_crs804_cap_rear.stl",
       "file_3mf": "09_crs804_cap_rear.3mf",
       "qty": 1,
-      "category": "CRS804 Center Spine (Col 3)",
+      "category": "1x Freestanding SwitchStack Tower",
       "description": "Ventilated SwitchStack Rear Top Cap mating with Flush Front Top Cap",
       "dimensions_mm": [
         245.6,
@@ -238,28 +227,11 @@
     },
     {
       "id": "10",
-      "file_stl": "10_base_bridge_clip.stl",
-      "file_3mf": "10_base_bridge_clip.3mf",
-      "qty": 8,
-      "category": "Alignment & Portal-Frame Ties",
-      "description": "Bottom inter-column base alignment bridge (locks all 5 bases at 8.0 mm gap & flush front)",
-      "dimensions_mm": [
-        66.0,
-        21.0,
-        7.5
-      ],
-      "triangles": 956,
-      "solid_volume_cm3": 4.54,
-      "est_asa_unit_g": 3.0,
-      "est_asa_total_g": 24.0
-    },
-    {
-      "id": "11",
-      "file_stl": "11_leveling_foot_puck.stl",
-      "file_3mf": "11_leveling_foot_puck.3mf",
-      "qty": 10,
-      "category": "Alignment & Portal-Frame Ties",
-      "description": "Matching 2.5 mm leveling foot puck for un-bridged outer/rear Ø14 mm base recesses",
+      "file_stl": "10_standalone_foot_puck.stl",
+      "file_3mf": "10_standalone_foot_puck.3mf",
+      "qty": 24,
+      "category": "Standalone Feet & Cable Management",
+      "description": "2.5 mm leveling foot puck for all 5 freestanding bases (4 per Spark tower + 8 on Switch tower)",
       "dimensions_mm": [
         19.0,
         19.0,
@@ -268,48 +240,14 @@
       "triangles": 356,
       "solid_volume_cm3": 1.03,
       "est_asa_unit_g": 0.7,
-      "est_asa_total_g": 7.0
+      "est_asa_total_g": 16.8
     },
     {
-      "id": "12",
-      "file_stl": "12_top_cap_tie_spark_to_spark.stl",
-      "file_3mf": "12_top_cap_tie_spark_to_spark.3mf",
-      "qty": 4,
-      "category": "Alignment & Portal-Frame Ties",
-      "description": "Roofline top-cap U-tie bridging Col 1<->Col 2 and Col 4<->Col 5 (17.0 mm cap gap, 0 overhang)",
-      "dimensions_mm": [
-        51.9,
-        18.0,
-        10.2
-      ],
-      "triangles": 812,
-      "solid_volume_cm3": 5.42,
-      "est_asa_unit_g": 3.6,
-      "est_asa_total_g": 14.4
-    },
-    {
-      "id": "13",
-      "file_stl": "13_top_cap_tie_spark_to_crs804.stl",
-      "file_3mf": "13_top_cap_tie_spark_to_crs804.3mf",
-      "qty": 4,
-      "category": "Alignment & Portal-Frame Ties",
-      "description": "Roofline top-cap U-tie bridging Col 2<->Col 3 and Col 3<->Col 4 (13.2 mm cap gap, 0 overhang)",
-      "dimensions_mm": [
-        48.1,
-        18.0,
-        10.2
-      ],
-      "triangles": 812,
-      "solid_volume_cm3": 4.78,
-      "est_asa_unit_g": 3.2,
-      "est_asa_total_g": 12.8
-    },
-    {
-      "id": "14",
-      "file_stl": "14_post_cable_clip.stl",
-      "file_3mf": "14_post_cable_clip.3mf",
+      "id": "11",
+      "file_stl": "11_post_cable_clip.stl",
+      "file_3mf": "11_post_cable_clip.3mf",
       "qty": 20,
-      "category": "Cable & Power Management",
+      "category": "Standalone Feet & Cable Management",
       "description": "Snap-on rear post cable organizer clip (routes 240W USB-C + dual-rail 200G DAC cables)",
       "dimensions_mm": [
         23.0,
@@ -322,12 +260,12 @@
       "est_asa_total_g": 76.0
     },
     {
-      "id": "15",
-      "file_stl": "15_power_brick_dock_4x.stl",
-      "file_3mf": "15_power_brick_dock_4x.3mf",
+      "id": "12",
+      "file_stl": "12_power_brick_dock_4x.stl",
+      "file_3mf": "12_power_brick_dock_4x.3mf",
       "qty": 4,
-      "category": "Cable & Power Management",
-      "description": "4-Bay vertical convection cradle for 240W power bricks (4x4 = 16 slots behind Spark wings)",
+      "category": "4x Freestanding 4-Brick Docks",
+      "description": "Independent 4-bay vertical convection cradle for 240W bricks (1 dock per 4-Spark tower = 16 slots)",
       "dimensions_mm": [
         196.0,
         134.0,

@@ -1,29 +1,32 @@
-# Spark16 — Modular 3D-Printable Cluster Rack for 16× NVIDIA DGX Spark + 4× MikroTik CRS804
+# Spark16 — Freestanding Modular 3D-Printable Racks (4× 4-Spark Towers + 1× 4-CRS804 Switch Tower)
 
 <p align="center">
-  <img src="SparkStack_16x_4CRS804_Print_Package/renders_and_drawings/render_01_hero_cluster_perspective.png" alt="Spark16 Hero Perspective" width="100%">
+  <img src="SparkStack_16x_4CRS804_Print_Package/renders_and_drawings/render_01_hero_cluster_perspective.png" alt="Spark16 Freestanding Multi-Tower System" width="100%">
 </p>
 
-A uniform-roofline, zero-support, 3D-printable desktop cluster rack engineered for **16× NVIDIA DGX Spark** nodes (`4 × 4` columns) and **4× MikroTik CRS804-4DDQ-hRM** 400G switches (`1 × 4` center spine), extending the architectural design language and joint geometry of [**Enntity/sparkstack** (v3.0)](https://github.com/Enntity/sparkstack).
+A decoupled, freestanding, zero-support 3D-printable cluster rack system for **16× NVIDIA DGX Spark** nodes and **4× MikroTik CRS804-4DDQ-hRM** 400G switches, built on the architectural design language and joint geometry of [**Enntity/sparkstack** (v3.0)](https://github.com/Enntity/sparkstack).
 
-Every single printed component fits inside **`247.0 × 225.5 × 87.0 mm`** — 100% printable on standard **`256 × 256 mm`** enclosed FDM build plates (Bambu Lab P1S / X1C / X1E / H2D, Voron, Prusa, etc.) in **ASA** or **ABS** with **zero supports required**.
+Unlike rigid bolted walls, **every tower is a 100% independent, self-supporting freestanding unit** (`334.4 mm` uniform height) — place them side-by-side with generous airflow spacing, split them across two sides of a desk, arrange them in two rows, or place the switch tower separately.
+
+Every single printed part fits inside **`247.0 × 225.5 × 87.0 mm`** — 100% printable on standard **`256 × 256 mm`** enclosed FDM build plates (Bambu Lab P1S / X1C / X1E / H2D, Voron, Prusa, etc.) in **ASA** or **ABS** with **zero supports required**.
 
 ---
 
-## Architecture Overview
+## Independent Modular Units
 
-- **Uniform `334.4 mm` Flat-Roofline Monolith (`4 + 4 + [4×CRS804] + 4 + 4`):**
-  - **Columns 1, 2, 4, 5:** Four 4-high `SparkStack` columns (`4 × 4 = 16` DGX Spark bays, `334.4 mm` top height)
-  - **Column 3 (Center Network Spine):** Four-high `SwitchStack` column housing up to **4× MikroTik CRS804-4DDQ-hRM** (`16× 400G QSFP56-DD` = `32× 200G` breakout links — supporting full dual-rail `2×200G` fabric or Leaf-Spine across all 16 nodes), sharing the exact `76.0 mm` vertical tier rhythm and `334.4 mm` roofline
-- **Closed Portal-Frame Rigidity:** Adjacent columns lock together at the bottom via **8× Base Bridge Clips** (`8.0 mm` architectural shadow gap, flush front facade) and at the `334.4 mm` roofline via **8× Top-Cap U-Ties**, uniting all 5 towers into one rigid frame.
-- **Hidden Rear Power-Brick Courtyards:** Because the central CRS804 spine (`442 mm` deep) extends `237 mm` deeper than the flanking Spark columns (`205 mm` deep), it creates two concealed rear courtyards behind Columns 1–2 and 4–5: a `93 mm` open exhaust plenum behind the Spark heatsinks, followed by **4× vertical 4-bay convection docks (16 slots total)** hiding all **16× 240W power bricks** out of sight from the front.
-- **Toolless Hot-Slide Expansion & Maintenance:** Lifting any individual DGX Spark or CRS804 switch `6 mm` clears its front corner stops, allowing drop-in expansion (e.g. starting with 15 Sparks + 2 CRS804s and sliding in additional units later) without unstacking upper tiers or top ties.
+- **4× Standalone `SparkStack-4H` Towers (`205 × 205 × 334.4 mm` each):**
+  - Each freestanding tower holds **4× NVIDIA DGX Spark** (`4 × 4 = 16` nodes total), resting on `Ø14 mm` corner pads (`< 3.5%` underside intake occlusion) with `31.4°` standalone tipping stability.
+- **1× Standalone `SwitchStack-4H` Tower (`247 × 442 × 334.4 mm`):**
+  - Holds up to **4× MikroTik CRS804-4DDQ-hRM** (`16× 400G QSFP56-DD` = `32× 200G` breakout ports — supporting full dual-rail `2×200G` fabric or Leaf-Spine across all 16 nodes), sharing the exact `76.0 mm` tier rhythm and `334.4 mm` roofline (`37.3°` lateral / `53.8°` longitudinal tipping stability).
+- **4× Standalone `4-Brick` Convection Docks (`196 × 134 × 54 mm` each):**
+  - Paired **1-to-1** with each 4-Spark tower (`4 × 4 = 16` vertical convection slots for the 240W AC/DC power bricks), so each 4-node pod and its power bricks move together cleanly.
+- **Toolless Hot-Slide Access:** Lifting any individual DGX Spark or CRS804 switch `6 mm` clears its front corner stops, allowing single-unit front insertion or removal without unstacking upper tiers.
 
-| Rear Courtyard & 4× CRS804 Hot-Swap Spine | 4-Tier SwitchStack Structure & Flush Cap |
+| Standalone Spark Tower vs Standalone Switch Tower | Rear View & Paired 4-Brick Convection Docks |
 | :---: | :---: |
-| ![](SparkStack_16x_4CRS804_Print_Package/renders_and_drawings/render_02_rear_courtyard_perspective.png) | ![](SparkStack_16x_4CRS804_Print_Package/renders_and_drawings/render_03_center_spine_4x_crs804_detail.png) |
+| ![](SparkStack_16x_4CRS804_Print_Package/renders_and_drawings/render_03_standalone_towers_detail.png) | ![](SparkStack_16x_4CRS804_Print_Package/renders_and_drawings/render_02_rear_courtyard_perspective.png) |
 
-| Orthographic Elevation & Plan Blueprint (mm) | Complete Printable STL Catalog |
+| Elevation & Decoupled Pod Layout (mm) | Complete Printable STL Catalog |
 | :---: | :---: |
 | ![](SparkStack_16x_4CRS804_Print_Package/renders_and_drawings/render_04_engineering_blueprint_mm.png) | ![](SparkStack_16x_4CRS804_Print_Package/renders_and_drawings/render_05_printable_parts_catalog.png) |
 
@@ -33,33 +36,30 @@ Every single printed component fits inside **`247.0 × 225.5 × 87.0 mm`** — 1
 
 All ready-to-slice files and production sheets live in [`SparkStack_16x_4CRS804_Print_Package/`](SparkStack_16x_4CRS804_Print_Package/) and are also bundled in [`SparkStack_16x_4CRS804_Studio_Upload.zip`](SparkStack_16x_4CRS804_Studio_Upload.zip):
 
-- **`stl/`** — 17 watertight, single-shell binary STLs (`1 unit = 1.0 mm`)
-- **`3mf/`** — 17 pre-centered `3MF` files ready for Bambu Studio / OrcaSlicer (`256 × 256 mm` plate safe zone)
+- **`stl/`** — 14 watertight, single-shell binary STLs (`1 unit = 1.0 mm`)
+- **`3mf/`** — 14 pre-centered `3MF` files ready for Bambu Studio / OrcaSlicer (`256 × 256 mm` plate safe zone)
 - **`PRINT_ORDER_SHEET_FOR_STUDIO.md`** — Turnkey print specification & calibration checklist for 3D print farms
 - **`bom_print_list.csv`** — Spreadsheet BOM with quantities, bounding boxes, slicer settings, and filament mass estimates
-- **`ASSEMBLY_AND_HARDWARE_GUIDE_CN.md`** — Step-by-step assembly, optional M3 pin list, and cable/power routing guide
+- **`ASSEMBLY_AND_HARDWARE_GUIDE_CN.md`** — Step-by-step assembly, optional M3 pin list, and placement/power guide
 
-### Bill of Materials (90 Printed Pieces Total, ~5.19 kg ASA)
+### Bill of Materials (88 Printed Pieces Total, ~5.15 kg ASA)
 
 | ID | File (`stl/` & `3mf/`) | Qty | Dimensions `X × Y × Z` (mm) | Est. Unit (ASA) | Subtotal | Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | `00a` | `00a_calibration_coupon_spark_joint` | **2** | `22.0 × 22.0 × 39.0` | 8.1 g | 16.2 g | **Print first:** Spark tenon/socket crush-rib fit coupon |
 | `00b` | `00b_calibration_coupon_crs804_dovetail` | **2** | `16.6 × 28.5 × 39.0` | 6.8 g | 13.6 g | **Print first:** CRS804 Z-dovetail + tenon fit coupon |
-| `01` | `01_spark_base` | **4** | `205.0 × 205.0 × 21.0` | 98.0 g | 392.0 g | SparkStack v3.0 Base (Cols 1, 2, 4, 5) |
-| `02` | `02_spark_tier_pinned` | **16** | `200.0 × 200.0 × 87.0` | 131.6 g | 2,105.6 g | SparkStack v3.0 Tier with M3 pin bore (`4 × 4` bays) |
-| `03` | `03_spark_cap` | **4** | `196.0 × 196.0 × 20.4` | 143.3 g | 573.2 g | SparkStack v3.0 Top Cap (Cols 1, 2, 4, 5) |
-| `04` | `04_crs804_base_front` | **1** | `247.0 × 225.5 × 21.0` | 78.4 g | 78.4 g | SwitchStack Base — Front Half |
-| `05` | `05_crs804_base_rear` | **1** | `247.0 × 221.0 × 21.0` | 77.4 g | 77.4 g | SwitchStack Base — Rear Half |
+| `01` | `01_spark_base` | **4** | `205.0 × 205.0 × 21.0` | 98.0 g | 392.0 g | Standalone SparkStack Base (1 per 4-high Spark tower) |
+| `02` | `02_spark_tier_pinned` | **16** | `200.0 × 200.0 × 87.0` | 131.6 g | 2,105.6 g | SparkStack Tier with M3 pin bore (`4 × 4` bays) |
+| `03` | `03_spark_cap` | **4** | `196.0 × 196.0 × 20.4` | 143.3 g | 573.2 g | Standalone SparkStack Top Cap (1 per Spark tower) |
+| `04` | `04_crs804_base_front` | **1** | `247.0 × 225.5 × 21.0` | 78.4 g | 78.4 g | Standalone SwitchStack Base — Front Half |
+| `05` | `05_crs804_base_rear` | **1** | `247.0 × 221.0 × 21.0` | 77.4 g | 77.4 g | Standalone SwitchStack Base — Rear Half |
 | `06` | `06_crs804_tier_front` | **4** | `245.6 × 223.0 × 87.0` | 105.5 g | 422.0 g | SwitchStack CRS804 Tier — Front Half (`4×` switches) |
 | `07` | `07_crs804_tier_rear` | **4** | `245.6 × 218.5 × 87.0` | 98.6 g | 394.4 g | SwitchStack CRS804 Tier — Rear Half (`4×` switches) |
 | `08` | `08_crs804_cap_front_flush` | **1** | `245.6 × 218.5 × 20.4` | 133.9 g | 133.9 g | Flush SwitchStack Front Top Cap (`SwitchStack`) |
 | `09` | `09_crs804_cap_rear` | **1** | `245.6 × 218.5 × 20.4` | 133.4 g | 133.4 g | Ventilated SwitchStack Rear Top Cap |
-| `10` | `10_base_bridge_clip` | **8** | `66.0 × 21.0 × 7.5` | 3.0 g | 24.0 g | Bottom inter-column `8.0 mm` gap & flush-facade clip |
-| `11` | `11_leveling_foot_puck` | **10** | `19.0 × 19.0 × 4.8` | 0.7 g | 7.0 g | `2.5 mm` leveling foot puck for outer/rear base sockets |
-| `12` | `12_top_cap_tie_spark_to_spark` | **4** | `51.9 × 18.0 × 10.2` | 3.6 g | 14.4 g | Roofline top-cap U-tie (Col 1↔2 & Col 4↔5) |
-| `13` | `13_top_cap_tie_spark_to_crs804` | **4** | `48.1 × 18.0 × 10.2` | 3.2 g | 12.8 g | Roofline top-cap U-tie (Col 2↔3 & Col 3↔4) |
-| `14` | `14_post_cable_clip` | **20** | `23.0 × 37.5 × 14.0` | 3.8 g | 76.0 g | Snap-on rear post DAC + USB-C cable organizer clip |
-| `15` | `15_power_brick_dock_4x` | **4** | `196.0 × 134.0 × 54.0` | 178.4 g | 713.6 g | 4-bay vertical convection dock for 240W bricks (16 slots) |
+| `10` | `10_standalone_foot_puck` | **24** | `19.0 × 19.0 × 4.8` | 0.7 g | 16.8 g | `2.5 mm` foot pucks (`4` per Spark tower + `8` on Switch tower) |
+| `11` | `11_post_cable_clip` | **20** | `23.0 × 37.5 × 14.0` | 3.8 g | 76.0 g | Snap-on rear post DAC + USB-C cable organizer clip |
+| `12` | `12_power_brick_dock_4x` | **4** | `196.0 × 134.0 × 54.0` | 178.4 g | 713.6 g | Independent 4-bay vertical dock for 240W bricks (`4` pods) |
 
 ---
 

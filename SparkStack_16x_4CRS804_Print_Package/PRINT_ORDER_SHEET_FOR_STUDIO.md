@@ -1,15 +1,15 @@
 # 3D Print Production Specification & BOM (For Print Studio)
 
-**Project:** Spark16 Cluster Monolith (16× NVIDIA DGX Spark + 4× MikroTik CRS804 Uniform Flat-Roofline Rack)  
+**Project:** Spark16 Freestanding Multi-Tower Edition (4× Independent 4-Spark Towers + 1× Independent 4-CRS804 Switch Tower)  
 **Units:** `1 STL unit = 1.0 mm` (3MF files are also pre-scaled in `millimeter` and pre-centered for `256 × 256 mm` enclosed FDM build plates)  
 **Max Part Envelope:** `247.0 × 225.5 × 87.0 mm` (Fits standard `256 × 256 mm` Bambu Lab P1S / X1C / X1E / H2D plates, clearing the `[0..18, 0..28]` front-left cutter zone when shifted +8 mm in Y)  
-**Supports Required:** **NONE (`Supports = OFF` on ALL 17 parts)** — all sockets use 45° conical roofs, all horizontal M3 cross-holes use 45° teardrops, and all split joints use vertical Z-extruded dovetails.
+**Supports Required:** **NONE (`Supports = OFF` on ALL 14 parts)** — all sockets use 45° conical roofs, all horizontal M3 cross-holes use 45° teardrops, and all split joints use vertical Z-extruded dovetails.
 
 ---
 
 ## 1. Mandatory Step-Zero Calibration (Print Before Full Batch!)
 
-Because the modular stack relies on press-fit crush ribs (`0.10 mm/side` interference) and vertical sliding Z-dovetails (`0.16 mm/side` clearance), **please print ONLY these 4 small test coupons first (~30 g total)** in the chosen filament before launching the production run:
+Because the modular towers rely on press-fit crush ribs (`0.10 mm/side` interference) and vertical sliding Z-dovetails (`0.16 mm/side` clearance), **please print ONLY these 4 small test coupons first (~30 g total)** in the chosen filament before launching the production run:
 
 | ID | File (`stl/` or `3mf/`) | Qty | Size (mm) | Verification Check |
 | :--- | :--- | :---: | :---: | :--- |
@@ -23,7 +23,7 @@ Because the modular stack relies on press-fit crush ribs (`0.10 mm/side` interfe
 ## 2. Material & Slicer Settings
 
 * **Recommended Material (Primary):** **Matte / Satin ASA** (preferred — low gloss hides layer lines, high heat deflection ~98–105 °C, ~0.6% shrinkage already compensated in CAD clearances) or **ABS**.
-  * *Recommended Color Scheme:* Architectural Off-White / Warm Grey (or Matte Charcoal Black) for `01`–`09`, `11`, `14`; Dark Charcoal / Black for `15` (rear power-brick docks); Brass/Gold or matching color for `10`, `12`, `13` (portal-frame bridge clips).
+  * *Recommended Color Scheme:* Architectural Off-White / Warm Grey (or Matte Charcoal Black) for `01`–`09`, `11`; Dark Charcoal / Black for `10` (feet) and `12` (power-brick docks).
   * *Alternative Material (if non-enclosed farm):* **High-Temp PETG / PETG-CF** *(Do **NOT** use PLA — sustained 80 °C+ AI cluster exhaust will soften and creep PLA under load).*
 * **Nozzle:** `0.4 mm`
 * **Layer Height:** `0.20 mm` (`0.20 mm` first layer)
@@ -31,11 +31,11 @@ Because the modular stack relies on press-fit crush ribs (`0.10 mm/side` interfe
 * **Top / Bottom Shell Layers:** `5 top` / `5 bottom` (`1.0 mm` shell)
 * **Infill:** **`25% – 30% Gyroid` or `Cubic`**
 * **Supports:** **`Disabled / OFF` on every part**
-* **Bed Adhesion (ASA / ABS):** Enclosed chamber, `100–105 °C` textured PEI plate, `10–15%` cooling fan, **`5 mm` outer brim** (or mouse-ear brims on corners) for `01`–`09` and `15`. Allow bed to cool below `45 °C` before part removal.
+* **Bed Adhesion (ASA / ABS):** Enclosed chamber, `100–105 °C` textured PEI plate, `10–15%` cooling fan, **`5 mm` outer brim** (or mouse-ear brims on corners) for `01`–`09` and `12`. Allow bed to cool below `45 °C` before part removal.
 
 ---
 
-## 3. Complete Bill of Materials (90 Printed Pieces Total, ~5.19 kg ASA)
+## 3. Complete Bill of Materials (88 Printed Pieces Total, ~5.15 kg ASA)
 
 | ID | File Name (`stl/` or `3mf/`) | Qty | Envelope (X × Y × Z mm) | Est. Unit Mass (ASA) | Est. Subtotal | Print Orientation |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -50,10 +50,7 @@ Because the modular stack relies on press-fit crush ribs (`0.10 mm/side` interfe
 | `07` | `07_crs804_tier_rear` | **4** | `245.6 × 218.5 × 87.0` | 98.6 g | 394.4 g | As exported (shift Y `+8 mm` on 256 plate) |
 | `08` | `08_crs804_cap_front_flush` | **1** | `245.6 × 218.5 × 20.4` | 133.9 g | 133.9 g | As exported (sockets opening DOWN on bed) |
 | `09` | `09_crs804_cap_rear` | **1** | `245.6 × 218.5 × 20.4` | 133.4 g | 133.4 g | As exported |
-| `10` | `10_base_bridge_clip` | **8** | `66.0 × 21.0 × 7.5` | 3.0 g | 24.0 g | Batch on 1 plate (`Z=0` flat) |
-| `11` | `11_leveling_foot_puck` | **10** | `19.0 × 19.0 × 4.8` | 0.7 g | 7.0 g | Batch on same plate as clips |
-| `12` | `12_top_cap_tie_spark_to_spark` | **4** | `51.9 × 18.0 × 10.2` | 3.6 g | 14.4 g | As exported (bridge flat on bed, legs UP) |
-| `13` | `13_top_cap_tie_spark_to_crs804` | **4** | `48.1 × 18.0 × 10.2` | 3.2 g | 12.8 g | As exported (bridge flat on bed, legs UP) |
-| `14` | `14_post_cable_clip` | **20** | `23.0 × 37.5 × 14.0` | 3.8 g | 76.0 g | Batch on 1 plate (`Z=0` flat) |
-| `15` | `15_power_brick_dock_4x` | **4** | `196.0 × 134.0 × 54.0` | 178.4 g | 713.6 g | As exported (fins pointing UP) |
-| **TOTAL** | **17 Unique Files** | **90 pcs** | — | — | **~5,188 g (~5.19 kg)** | **~36–39 build plates total** |
+| `10` | `10_standalone_foot_puck` | **24** | `19.0 × 19.0 × 4.8` | 0.7 g | 16.8 g | Batch all 24 on 1 plate (`Z=0` flat) |
+| `11` | `11_post_cable_clip` | **20** | `23.0 × 37.5 × 14.0` | 3.8 g | 76.0 g | Batch all 20 on same plate as `10` |
+| `12` | `12_power_brick_dock_4x` | **4** | `196.0 × 134.0 × 54.0` | 178.4 g | 713.6 g | As exported (fins pointing UP) |
+| **TOTAL** | **14 Unique Files** | **88 pcs** | — | — | **~5,147 g (~5.15 kg)** | **~35–38 build plates total** |
